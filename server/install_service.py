@@ -68,7 +68,7 @@ def _ports() -> tuple[int, int]:
         cfg = json.loads(CONFIG.read_text(encoding="utf-8-sig"))
     except Exception:
         cfg = {}
-    return int(cfg.get("control_port", 8099)), int(cfg.get("launcher_port", 8098))
+    return int(cfg.get("control_port", 8109)), int(cfg.get("launcher_port", 8108))
 
 
 def _post(port: int, path: str, timeout: float = 4) -> bool:

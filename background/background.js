@@ -76,7 +76,7 @@ function assignSlugs(servers) {
 // ───────────────────────── Conexiones ─────────────────────────
 
 // ------------- Deteccion automatica desde servers.json (v1.3.0) -------------
-// El puente (mcp_ws_bridge.py --config servers.json) publica su lista en http://127.0.0.1:8099/servers.
+// El puente (mcp_ws_bridge.py --config servers.json) publica su lista en http://127.0.0.1:8109/servers.
 // Los servidores nuevos aparecen solos en la extension; los que se quiten de servers.json desaparecen.
 
 let lastDiscovery = 0;
@@ -101,7 +101,7 @@ async function bridgeFetch(path, { method = 'GET', timeout = 1500, body: payload
   try {
     // text/plain: es una petición «simple» (sin preflight CORS); el puente lo interpreta como JSON.
     const extra = payload === undefined ? {} : { body: payload, headers: { 'Content-Type': 'text/plain; charset=utf-8' } };
-    const res = await fetch(`http://127.0.0.1:${settings.controlPort || 8099}${path}`, { method, cache: 'no-store', signal: ctl.signal, ...extra });
+    const res = await fetch(`http://127.0.0.1:${settings.controlPort || 8109}${path}`, { method, cache: 'no-store', signal: ctl.signal, ...extra });
     let body = null;
     try { body = await res.json(); } catch { /* respuesta sin cuerpo */ }
     return { status: res.status, body };
@@ -466,14 +466,14 @@ function publicBridge() {
 const oldBridge = () => T('bg.oldBridge');
 
 // ------------- Lanzador (v1.6.0): encender / apagar / reiniciar el puente desde el panel -------------
-// Una extension no puede lanzar procesos; lo hace server/start_bridge_loop.pyw (puerto 8098), que se instala una vez.
+// Una extension no puede lanzar procesos; lo hace server/start_bridge_loop.pyw (puerto 8108), que se instala una vez.
 
 async function launcherFetch(path, { method = 'GET', timeout = 1500 } = {}) {
   const { settings } = await loadState();
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeout);
   try {
-    const res = await fetch(`http://127.0.0.1:${settings.launcherPort || 8098}${path}`, { method, cache: 'no-store', signal: ctl.signal });
+    const res = await fetch(`http://127.0.0.1:${settings.launcherPort || 8108}${path}`, { method, cache: 'no-store', signal: ctl.signal });
     let body = null;
     try { body = await res.json(); } catch { /* respuesta sin cuerpo */ }
     return { status: res.status, body };

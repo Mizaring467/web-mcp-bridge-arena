@@ -4,7 +4,7 @@
 
 # Web MCP Bridge
 
-**Use your local MCP servers with ChatGPT, Gemini, Claude Web and DeepSeek: no API keys, no extra subscriptions.**
+**Use your local MCP servers with ChatGPT, Gemini, Claude Web, DeepSeek and Arena.ai: no API keys, no extra subscriptions.**
 
 [![English](https://img.shields.io/badge/English-Click-2563eb?style=flat-square)](README.md)
 [![Español](https://img.shields.io/badge/Español-Clic-eab308?style=flat-square)](README.es.md)
@@ -32,7 +32,7 @@
 
 ---
 
-> **Web MCP Bridge** lets the free web versions of ChatGPT, Gemini, Claude and DeepSeek **use tools on your own computer**: read files, control programs, query your data… with no API keys and no extra subscriptions. **You approve every action.**
+> **Web MCP Bridge** lets the free web versions of ChatGPT, Gemini, Claude, DeepSeek and Arena.ai **use tools on your own computer**: read files, control programs, query your data… with no API keys and no extra subscriptions. **You approve every action.**
 
 > [!IMPORTANT]
 > Only connect MCP servers you trust. A tool with filesystem access can read whatever you allow it to.
@@ -119,7 +119,7 @@ If **Start/Stop** is greyed out, the launcher is missing: double-click `server/i
 The project ships with a **demo server (`demo`)** so you can try it without installing anything else.
 
 1. Open the popup → **Servers** tab → turn on the **demo** switch.
-2. Go to [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com), [Claude](https://claude.ai) or [DeepSeek](https://chat.deepseek.com).
+2. Go to [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com), [Claude](https://claude.ai), [DeepSeek](https://chat.deepseek.com) or [Arena.ai](https://arena.ai).
 3. Type something like: **“What time is it? Use your tools.”** (the instructions are added automatically to your first message; if not, open the **Web MCP Bridge** panel at the bottom-left and click *Inject instructions*).
 4. The AI asks for a tool → a prompt appears → click **Allow**.
 5. The result is pasted into the chat and the AI answers you. 🎉
@@ -179,6 +179,7 @@ Still stuck? Tell us in the [Telegram channel](https://t.me/AstraxMCP) or open a
 | ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white) | ✅ Supported | `adapters/gemini.js` |
 | ![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=anthropic&logoColor=white) | ✅ Supported | `adapters/claude.js` |
 | ![DeepSeek](https://img.shields.io/badge/DeepSeek-4D6BFE?style=for-the-badge) | ✅ Supported | `adapters/deepseek.js` |
+| ![Arena.ai](https://img.shields.io/badge/Arena.ai-0f172a?style=for-the-badge) | ✅ Supported (Direct, Battle, Side by Side, Agent) | `adapters/arena.js` |
 | ![Perplexity](https://img.shields.io/badge/Perplexity-1FB8CD?style=for-the-badge&logo=perplexity&logoColor=white) · ![Le Chat](https://img.shields.io/badge/Le%20Chat-FA520F?style=for-the-badge&logo=mistralai&logoColor=white) | 🗺️ Roadmap | [Contribute](CONTRIBUTING.md) |
 
 ## ✨ Skills at a glance
@@ -196,7 +197,7 @@ Still stuck? Tell us in the [Telegram channel](https://t.me/AstraxMCP) or open a
 | ![secure](https://img.shields.io/badge/Secure%20by%20design-b91c1c?style=flat-square&logo=letsencrypt&logoColor=white) | **Locked down** | The Python bridge listens on `127.0.0.1`, only accepts `chrome-extension://` origins and supports a token. Websites can't reach your tools. |
 | ![reliable](https://img.shields.io/badge/Reliability-9333ea?style=flat-square) | **No duplicates, auto-reconnect** | Per-call IDs, exponential backoff, keep-alive for the MV3 Service Worker, call history, light/dark UI. |
 | ![parser](https://img.shields.io/badge/Tolerant%20parser-0ea5e9?style=flat-square) | **Badly escaped JSON never hangs the chat** | Windows paths with `\`, raw newlines, unescaped quotes or trailing commas are **repaired**. If it still can't be read, the `server` / `name` / `arguments` *flags* are found separately and each argument is extracted using the tool schema. If nothing works, the AI **is told the exact reason** instead of waiting forever. |
-| ![discover](https://img.shields.io/badge/Auto--discovery-0d9488?style=flat-square) | **Servers detected automatically** | The extension reads `server/servers.json` through the bridge's control port (`http://127.0.0.1:8099/servers`): new MCPs show up on their own and removed ones disappear. A server you delete by hand stays deleted. |
+| ![discover](https://img.shields.io/badge/Auto--discovery-0d9488?style=flat-square) | **Servers detected automatically** | The extension reads `server/servers.json` through the bridge's control port (`http://127.0.0.1:8109/servers`): new MCPs show up on their own and removed ones disappear. A server you delete by hand stays deleted. |
 | ![restart](https://img.shields.io/badge/Easy%20restart-f59e0b?style=flat-square) | **No more "port 8080 in use"** | `--restart` / `--stop` / `--status` / `--reload`, hot reload when `servers.json` is saved, and a restart that closes a previous bridge by itself. |
 | ![retry](https://img.shields.io/badge/Safe%20retry-9333ea?style=flat-square) | **Reconnect without duplicates** | If the server was down *before* the call was sent, the extension waits for the reconnection and retries. If the AI sends several calls in one message, it's told only the first one ran. |
 
@@ -221,8 +222,8 @@ On Windows you can also double-click `server\restart_bridge.cmd` / `server\bridg
 | Port | Purpose |
 |---|---|
 | `8080`, `8081`… | One port per MCP server (you define them in `servers.json`). |
-| `8099` | Bridge control (`/servers`, `/reload`, `/restart`, `/shutdown`). |
-| `8098` | Launcher (`/start`, `/stop`, `/restart`, `/status`). Configurable with `"launcher_port"`. |
+| `8109` | Bridge control (`/servers`, `/reload`, `/restart`, `/shutdown`). |
+| `8108` | Launcher (`/start`, `/stop`, `/restart`, `/status`). Configurable with `"launcher_port"`. |
 
 - If a bridge is already running, `--config` **reloads** it instead of failing with "port in use".
 - `--restart` only closes `mcp_ws_bridge` processes; if another program owns the port it tells you which and leaves it alone.
@@ -289,7 +290,7 @@ The AI pages or searches until it finds the tool, then calls it with its real se
 | The AI runs unwanted actions | “Ask every time” is the default; “Allow always” is an explicit choice per MCP (or global); “Don't allow” blocks the MCP. |
 | Hidden instructions in results (*prompt injection*) | The prompt marks `MCP_RESULT` as data only, and you see each call before it runs. |
 | Network exposure | Listens on `127.0.0.1` only; optional token (`--token`). |
-| A website reads or shuts down the control (`:8099`) or launcher (`:8098`) ports | They only accept extension `Origin`s and local `Host`s; state-changing routes require POST; `--restart` only closes real bridge processes. |
+| A website reads or shuts down the control (`:8109`) or launcher (`:8108`) ports | They only accept extension `Origin`s and local `Host`s; state-changing routes require POST; `--restart` only closes real bridge processes. |
 
 ## 🛠️ If a website changes its interface
 

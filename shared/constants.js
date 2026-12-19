@@ -55,8 +55,8 @@ export const DEFAULT_SETTINGS = {
   autoDiscover: true,
   /** Activa también los servidores detectados (hasta el máximo). Si es false solo se activa el primero cuando no hay ninguno activo. */
   autoEnableDiscovered: false,
-  /** Puerto de control del puente (http://127.0.0.1:PUERTO/servers). */
-  controlPort: 8099,
+  /** Puerto de control del puente (http://127.0.0.1:PUERTO/servers). 8109 en el fork: no choca con 8099 del original. */
+  controlPort: 8109,
   /** Muestra los avisos del autor (novedades, versiones nuevas, incidencias). No instala nada: solo informa. */
   showNotices: true,
   /** v1.8.1: busca versiones nuevas en GitHub y las instala solas (necesita el lanzador encendido). Nunca toca servers.json. */
@@ -76,8 +76,8 @@ export const DEFAULT_SETTINGS = {
 /** Límites del tiempo de respuesta configurable (ms). */
 export const RESPONSE_DELAY_MAX_MS = 60_000;
 
-/** Puerto del lanzador (start_bridge_loop.pyw): enciende, apaga y reinicia el puente. */
-export const DEFAULT_LAUNCHER_PORT = 8098;
+/** Puerto del lanzador (start_bridge_loop.pyw): enciende, apaga y reinicia el puente. 8108 en el fork. */
+export const DEFAULT_LAUNCHER_PORT = 8108;
 
 /** El servidor de prueba incluido en el repositorio (server/examples/demo_mcp_server.py). */
 export const DEMO_SERVER = { name: 'demo', url: 'ws://localhost:8090' };
@@ -86,7 +86,7 @@ export const DEMO_SERVER = { name: 'demo', url: 'ws://localhost:8090' };
  * Avisos del autor: un archivo JSON público (notices.json) en el repositorio. Gratis, sin servidor propio.
  * Se consulta cada pocas horas; nunca se descarga ni se ejecuta nada: solo se muestra texto y un enlace.
  */
-export const NOTICES_URL = 'https://raw.githubusercontent.com/AstraxOf/web-mcp-bridge/main/notices.json';
+export const NOTICES_URL = 'https://raw.githubusercontent.com/Mizaring467/web-mcp-bridge-arena/main/notices.json';
 export const NOTICES_EVERY_MS = 10 * 60 * 1000;
 export const NOTICES_RETRY_MS = 5 * 60 * 1000;
 export const NOTICES_MAX_BYTES = 64 * 1024;
@@ -99,7 +99,7 @@ export const NOTICE_LINK_SUFFIXES = ['.github.io'];
  * v1.8.1 · Actualizaciones automáticas: la última release publicada en el repositorio oficial (api.github.com, solo lectura).
  * Chrome no actualiza solo las extensiones sin empaquetar: la instalación la hace el lanzador local (ver background/updater.js).
  */
-export const UPDATE_REPO = 'AstraxOf/web-mcp-bridge';
+export const UPDATE_REPO = 'Mizaring467/web-mcp-bridge-arena';
 export const UPDATE_API_URL = `https://api.github.com/repos/${UPDATE_REPO}/releases/latest`;
 export const UPDATE_EVERY_MS = 30 * 60 * 1000;
 export const UPDATE_RETRY_MS = 5 * 60 * 1000;
@@ -113,6 +113,8 @@ export const CALL_TIMEOUT_MS = 120_000;
 export const HISTORY_LIMIT = 50;
 
 export const SUPPORTED_URL_PATTERNS = [
+  'https://arena.ai/*',
+  'https://*.arena.ai/*',
   'https://chatgpt.com/*',
   'https://gemini.google.com/*',
   'https://claude.ai/*',

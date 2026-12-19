@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Web MCP Bridge",
+  "name": "Web MCP Bridge · Arena",
   "version": "1.8.2",
-  "description": "Connect ChatGPT, Gemini, Claude, DeepSeek, Grok, Z.ai, Qwen and Kimi to your local MCP servers over WebSocket.",
+  "description": "Fork de Web MCP Bridge con soporte para Arena.ai (Direct, Battle, Side by Side y Agent Mode). Conecta también ChatGPT, Gemini, Claude, DeepSeek, Grok, Z.ai, Qwen y Kimi con servidores MCP locales (p. ej. Desktop Commander).",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon16.png",
@@ -19,6 +19,8 @@
   },
   "permissions": ["storage", "alarms", "notifications", "scripting"],
   "host_permissions": [
+    "https://arena.ai/*",
+    "https://*.arena.ai/*",
     "https://chatgpt.com/*",
     "https://gemini.google.com/*",
     "https://claude.ai/*",
@@ -38,13 +40,30 @@
     "http://127.0.0.1/*",
     "http://localhost/*",
     "https://raw.githubusercontent.com/AstraxOf/web-mcp-bridge/*",
-    "https://api.github.com/repos/AstraxOf/web-mcp-bridge/*"
+    "https://api.github.com/repos/AstraxOf/web-mcp-bridge/*",
+    "https://raw.githubusercontent.com/Mizaring467/web-mcp-bridge-arena/*",
+    "https://api.github.com/repos/Mizaring467/web-mcp-bridge-arena/*"
   ],
   "background": {
     "service_worker": "background/background.js",
     "type": "module"
   },
   "content_scripts": [
+    {
+      "matches": ["https://arena.ai/*", "https://*.arena.ai/*"],
+      "js": [
+        "shared/i18n.js",
+        "content_scripts/utils.js",
+        "content_scripts/mcp_parser.js",
+        "content_scripts/prompt_builder.js",
+        "content_scripts/tool_catalog.js",
+        "content_scripts/ui_widget.js",
+        "content_scripts/adapters/base_adapter.js",
+        "content_scripts/adapters/arena.js",
+        "content_scripts/core_bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
     {
       "matches": ["https://chatgpt.com/*"],
       "js": [

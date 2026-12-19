@@ -7,7 +7,7 @@ import { parseRelease, shouldAutoApply, publicUpdate, isNewer, AUTO_RETRY_MS, RE
 // ───────── 1) Lógica pura ─────────
 const good = {
   tag_name: 'v1.8.2', name: 'Web MCP Bridge 1.8.2', draft: false, prerelease: false, published_at: '2026-12-04T10:00:00Z',
-  html_url: 'https://github.com/AstraxOf/web-mcp-bridge/releases/tag/v1.8.2',
+  html_url: 'https://github.com/Mizaring467/web-mcp-bridge-arena/releases/tag/v1.8.2',
   body: '## Novedades\n\n**Nuevo**: actualizaciones automáticas.\n\n\n\n- `fix` Gemini',
 };
 let parsed = parseRelease(good);
@@ -26,7 +26,7 @@ for (const bad of [null, [], 'x', {}, { ...good, tag_name: 'latest' }, { ...good
 assert.ok(RELEASE_TAG_RE.test('v1.8.2') && !RELEASE_TAG_RE.test('v1.8.2\n'));
 // un enlace fuera de GitHub se sustituye por el de la etiqueta; texto largo y caracteres de control se recortan
 parsed = parseRelease({ ...good, html_url: 'https://evil.example/x', name: 'x'.repeat(500), body: 'a\u202eb'.repeat(900) });
-assert.equal(parsed.release.url, 'https://github.com/AstraxOf/web-mcp-bridge/releases/tag/v1.8.2');
+assert.equal(parsed.release.url, 'https://github.com/Mizaring467/web-mcp-bridge-arena/releases/tag/v1.8.2');
 assert.ok(parsed.release.name.length <= 80 && parsed.release.notes.length <= 700 && !/\u202e/.test(parsed.release.notes));
 assert.equal(parseRelease({ ...good, name: '' }).release.name, 'Web MCP Bridge 1.8.2');
 
@@ -101,15 +101,15 @@ globalThis.fetch = async (input, opts = {}) => {
   const url = String(input);
   calls.push({ url, method: opts.method ?? 'GET' });
   const reply = (status, body) => ({ ok: status >= 200 && status < 300, status, url, json: async () => body, text: async () => JSON.stringify(body) });
-  if (url.startsWith('https://api.github.com/repos/AstraxOf/web-mcp-bridge/releases/latest')) return reply(net.releaseStatus, net.release);
+  if (url.startsWith('https://api.github.com/repos/Mizaring467/web-mcp-bridge-arena/releases/latest')) return reply(net.releaseStatus, net.release);
   if (url.startsWith('https://raw.githubusercontent.com/')) return reply(404, {});                // notices.json: sin avisos
-  if (url.startsWith('http://127.0.0.1:8098/')) {
+  if (url.startsWith('http://127.0.0.1:8108/')) {
     if (!net.launcherUp) throw new TypeError('Failed to fetch');
     const path = new URL(url).pathname;
     if (path === '/status') return reply(200, { ok: true, launcher: true, version: '1.8.1', paused: false, update: true });
     if (path === '/update/apply') return reply(net.applyStatus, net.applyBody);
   }
-  throw new TypeError('Failed to fetch');                                                          // puerto del puente (8099), etc.
+  throw new TypeError('Failed to fetch');                                                          // puerto del puente (8109), etc.
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -172,7 +172,7 @@ assert.match(up.done.notes, /Novedades/);
 assert.ok(notified.some((n) => n.id === 'wmb-update:done-1.8.2' && /1\.8\.2/.test(n.title)));
 assert.equal(store.wmb_selfupdate.pending, null);
 await onNotifClick('wmb-update:done-1.8.2');
-assert.deepEqual(tabsCreated, ['https://github.com/AstraxOf/web-mcp-bridge/releases/tag/v1.8.2']);
+assert.deepEqual(tabsCreated, ['https://github.com/Mizaring467/web-mcp-bridge-arena/releases/tag/v1.8.2']);
 await onNotifClick('wmb-notice:otro');                                   // los avisos del autor no se confunden con éstos
 assert.equal(tabsCreated.length, 1);
 res = await call({ type: 'DISMISS_UPDATE' });

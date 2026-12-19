@@ -23,8 +23,8 @@ function toast(message, ms = 3600) {
   toast.timer = setTimeout(() => el.classList.remove('show'), ms);
 }
 
-const DEFAULT_TEXT = '{\n  "control_port": 8099,\n  "servers": []\n}\n';
-const RESERVED_PORTS = new Set([8098, 8099]);
+const DEFAULT_TEXT = '{\n  "control_port": 8109,\n  "servers": []\n}\n';
+const RESERVED_PORTS = new Set([8108, 8109]);
 const TEMPLATES = [
   { label: 'Windows Administrator', name: 'windows-administrator', command: "cmd.exe /d /c 'python -m pip show -q windows-server-mcp >nul 2>&1 || python -m pip install -q windows-server-mcp >nul 2>&1 & python -m windows_server_mcp.server'", hint: 'ed.tpl.winHint' },
   { label: 'ed.tpl.memory', name: 'memory', command: 'npx -y @modelcontextprotocol/server-memory' },

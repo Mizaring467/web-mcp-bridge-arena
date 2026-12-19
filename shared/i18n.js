@@ -187,7 +187,7 @@
     'w.lang.continue': [`Continue`, `Continuar`],
     'w.lang.default': [`default`, `por defecto`],
     'w.title': [`Welcome to Web MCP Bridge`, `Bienvenido a Web MCP Bridge`],
-    'w.lead': [`Connect ChatGPT, Claude, Gemini and DeepSeek to your local tools (MCP). Just follow the steps — this page updates itself as you go.`, `Conecta ChatGPT, Claude, Gemini y DeepSeek con tus herramientas locales (MCP). Solo tienes que seguir estos pasos; el asistente se actualiza solo a medida que avanzas.`],
+    'w.lead': [`Connect ChatGPT, Claude, Gemini, DeepSeek and Arena.ai to your local tools (MCP). Just follow the steps — this page updates itself as you go.`, `Conecta ChatGPT, Claude, Gemini, DeepSeek y Arena.ai con tus herramientas locales (MCP). Solo tienes que seguir estos pasos; el asistente se actualiza solo a medida que avanzas.`],
     'w.s1.t': [`Install the launcher`, `Instala el lanzador`],
     'w.s1.ok': [`Launcher running ✓`, `Lanzador activo ✓`],
     'w.s1.no': [`Not detected yet`, `No detectado todavía`],

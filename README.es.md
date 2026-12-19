@@ -4,7 +4,7 @@
 
 # Web MCP Bridge
 
-**Usa tus servidores MCP locales con ChatGPT, Gemini, Claude Web y DeepSeek, sin API keys ni suscripciones extra.**
+**Usa tus servidores MCP locales con ChatGPT, Gemini, Claude Web, DeepSeek y Arena.ai, sin API keys ni suscripciones extra.**
 
 [![English](https://img.shields.io/badge/English-Click-2563eb?style=flat-square)](README.md)
 [![Español](https://img.shields.io/badge/Español-Clic-eab308?style=flat-square)](README.es.md)
@@ -31,7 +31,7 @@
 
 ---
 
-> **Web MCP Bridge** le da a ChatGPT, Gemini, Claude y DeepSeek (las versiones web gratuitas) la capacidad de **usar herramientas de tu propio ordenador**: leer archivos, controlar programas, consultar tus datos… sin API keys y sin pagar suscripciones extra. **Tú apruebas cada acción.**
+> **Web MCP Bridge** le da a ChatGPT, Gemini, Claude, DeepSeek y Arena.ai (las versiones web gratuitas) la capacidad de **usar herramientas de tu propio ordenador**: leer archivos, controlar programas, consultar tus datos… sin API keys y sin pagar suscripciones extra. **Tú apruebas cada acción.**
 
 > [!IMPORTANT]
 > Solo conecta servidores MCP en los que confíes: una herramienta con acceso al sistema de archivos puede leer lo que le permitas.
@@ -118,7 +118,7 @@ Si el botón **Iniciar/Apagar** aparece desactivado, es que falta el lanzador: h
 El proyecto trae un **servidor de prueba (`demo`)** para que lo pruebes sin instalar nada más.
 
 1. Abre el popup → pestaña **Servidores** → activa el interruptor de **demo**.
-2. Entra en [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com), [Claude](https://claude.ai) o [DeepSeek](https://chat.deepseek.com).
+2. Entra en [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com), [Claude](https://claude.ai), [DeepSeek](https://chat.deepseek.com) o [Arena.ai](https://arena.ai).
 3. Escribe tu mensaje, por ejemplo: **«¿Qué hora es? Usa tus herramientas.»** (las instrucciones se añaden solas al primer mensaje; si no, abre el panel **Web MCP Bridge** abajo a la izquierda y pulsa *Inyectar instrucciones*).
 4. La IA pedirá una herramienta → te aparece un aviso → pulsa **Permitir**.
 5. El resultado se pega en el chat y la IA te responde. 🎉
@@ -178,6 +178,7 @@ Chrome no actualiza solo las extensiones sin empaquetar, así que Web MCP Bridge
 | ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white) | ✅ Soportada | `adapters/gemini.js` |
 | ![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=anthropic&logoColor=white) | ✅ Soportada | `adapters/claude.js` |
 | ![DeepSeek](https://img.shields.io/badge/DeepSeek-4D6BFE?style=for-the-badge) | ✅ Soportada | `adapters/deepseek.js` |
+| ![Arena.ai](https://img.shields.io/badge/Arena.ai-0f172a?style=for-the-badge) | ✅ Soportada (Direct, Battle, Side by Side, Agent) | `adapters/arena.js` |
 | ![Perplexity](https://img.shields.io/badge/Perplexity-1FB8CD?style=for-the-badge&logo=perplexity&logoColor=white) · ![Le Chat](https://img.shields.io/badge/Le%20Chat-FA520F?style=for-the-badge&logo=mistralai&logoColor=white) | 🗺️ Roadmap | [Contribuir](CONTRIBUTING.md) |
 
 ## ✨ Características de un vistazo
@@ -196,7 +197,7 @@ Chrome no actualiza solo las extensiones sin empaquetar, así que Web MCP Bridge
 | ![secure](https://img.shields.io/badge/Seguro%20por%20dise%C3%B1o-b91c1c?style=flat-square&logo=letsencrypt&logoColor=white) | **Blindado** | El puente escucha en `127.0.0.1`, solo acepta orígenes `chrome-extension://` y admite token. Las webs no pueden conectarse a tus herramientas. |
 | ![reliable](https://img.shields.io/badge/Fiabilidad-9333ea?style=flat-square) | **Sin duplicados y con reconexión** | ID por llamada, línea base al cargar un chat, solo se actúa sobre el último mensaje, backoff exponencial, keep-alive MV3, historial y tema claro/oscuro. |
 | ![parser](https://img.shields.io/badge/Parser%20tolerante-0ea5e9?style=flat-square) | **JSON mal escapado, sin colgarse** | Si la IA manda rutas de Windows con `\`, saltos de línea reales, comillas sin escapar o comas sobrantes, la extensión **repara el JSON**. Si aun así no se lee, busca las *banderas* `server` / `name` / `arguments` por separado y extrae cada argumento con el schema de la herramienta. Si no hay forma, **avisa a la IA con el motivo exacto** (antes se quedaba esperando). |
-| ![discover](https://img.shields.io/badge/Autodetecci%C3%B3n-0d9488?style=flat-square) | **Servidores detectados solos** | La extensión lee `server/servers.json` a través del puerto de control del puente (`http://127.0.0.1:8099/servers`): los MCP nuevos aparecen solos y los que quitas desaparecen. Un servidor que borras a mano no vuelve a aparecer. |
+| ![discover](https://img.shields.io/badge/Autodetecci%C3%B3n-0d9488?style=flat-square) | **Servidores detectados solos** | La extensión lee `server/servers.json` a través del puerto de control del puente (`http://127.0.0.1:8109/servers`): los MCP nuevos aparecen solos y los que quitas desaparecen. Un servidor que borras a mano no vuelve a aparecer. |
 | ![restart](https://img.shields.io/badge/Reinicio%20f%C3%A1cil-f59e0b?style=flat-square) | **Adiós al «puerto 8080 ocupado»** | `--restart` / `--stop` / `--status` / `--reload`, recarga en caliente al guardar `servers.json` y reinicio que cierra por sí solo un puente anterior. |
 | ![retry](https://img.shields.io/badge/Reconexi%C3%B3n%20segura-9333ea?style=flat-square) | **Reintento sin duplicados** | Si el servidor estaba caído *antes* de enviar la llamada, la extensión espera la reconexión y reintenta. Si la IA manda varias llamadas en un mensaje, se le avisa de que solo se ejecutó la primera. |
 
@@ -221,8 +222,8 @@ En Windows también: `server\restart_bridge.cmd` y `server\bridge_status.cmd` (d
 | Puerto | Para qué |
 |---|---|
 | `8080`, `8081`… | Un puerto por servidor MCP (los defines tú en `servers.json`). |
-| `8099` | Control del puente (`/servers`, `/reload`, `/restart`, `/shutdown`). |
-| `8098` | Lanzador (`/start`, `/stop`, `/restart`, `/status`). Configurable con `"launcher_port"`. |
+| `8109` | Control del puente (`/servers`, `/reload`, `/restart`, `/shutdown`). |
+| `8108` | Lanzador (`/start`, `/stop`, `/restart`, `/status`). Configurable con `"launcher_port"`. |
 
 - Si ya hay un puente corriendo, `--config` lo **recarga** en lugar de fallar con «puerto ocupado».
 - `--restart` solo cierra procesos que sean un `mcp_ws_bridge`; si otro programa usa el puerto, te dice cuál y no lo toca.
@@ -234,7 +235,7 @@ En Windows también: `server\restart_bridge.cmd` y `server\bridge_status.cmd` (d
 ```mermaid
 flowchart LR
     subgraph Navegador
-      A[ChatGPT / Gemini / Claude / DeepSeek] <--> B[Content script<br/>+ adaptador]
+      A[ChatGPT / Gemini / Claude / DeepSeek / Arena.ai] <--> B[Content script<br/>+ adaptador]
       B <--> C[Service Worker]
       D[Popup] --> C
     end
@@ -242,7 +243,7 @@ flowchart LR
     E <-- stdio --> F[astrax-mcp]
     E2[mcp_ws_bridge.py] <-- stdio --> G[filesystem-mcp]
     C <-- WebSocket --> E2
-    C <-- HTTP local --> L[Lanzador :8098]
+    C <-- HTTP local --> L[Lanzador :8108]
     L --> E
 ```
 
@@ -316,7 +317,7 @@ background/      background.js (service worker) · ws_client.js (conexión MCP +
 popup/           popup.html · popup.js · popup.css
 welcome/         asistente de primer arranque (se abre al instalar)
 content_scripts/ core_bridge.js · prompt_builder.js · tool_catalog.js · ui_widget.js · utils.js · mcp_parser.js
-  adapters/      base_adapter.js · chatgpt.js · gemini.js · claude.js · deepseek.js
+  adapters/      base_adapter.js · chatgpt.js · gemini.js · claude.js · deepseek.js · arena.js
 server/          mcp_ws_bridge.py (puente) · start_bridge_loop.pyw (lanzador) · install.cmd · install_service.py
                  restart_bridge.cmd · servers.example.json · examples/demo_mcp_server.py
 tests/ scripts/  pruebas, validador, generador de iconos y empaquetado
@@ -336,7 +337,7 @@ Abre un issue con la plantilla «Selector roto»: suele resolverse con una líne
 | La IA ejecuta acciones no deseadas | Permiso «Preguntar siempre» por defecto; «Permitir siempre» es una decisión explícita por MCP (o global) y «No permitir» bloquea el MCP |
 | Instrucciones ocultas en resultados (*prompt injection*) | El prompt indica que `MCP_RESULT` es solo datos; tú ves cada llamada antes de ejecutarla |
 | Exposición en red | Escucha solo en `127.0.0.1`; token opcional (`--token`) |
-| Una web lee o apaga el puerto de control (`:8099`) | Solo acepta `Origin` de extensiones; `/reload` y `/shutdown` exigen POST; escucha solo en `127.0.0.1`; `--restart` únicamente cierra procesos `mcp_ws_bridge` |
+| Una web lee o apaga el puerto de control (`:8109`) | Solo acepta `Origin` de extensiones; `/reload` y `/shutdown` exigen POST; escucha solo en `127.0.0.1`; `--restart` únicamente cierra procesos `mcp_ws_bridge` |
 
 ## 🧪 Desarrollo
 

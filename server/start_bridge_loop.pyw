@@ -1,6 +1,6 @@
 """MCP bridge launcher.  v1.8.1
 
-Mantiene vivo el puente (si cae, lo relanza) y escucha en 127.0.0.1:8098 para que la EXTENSION pueda
+Mantiene vivo el puente (si cae, lo relanza) y escucha en 127.0.0.1:8108 para que la EXTENSION pueda
 ENCENDERLO, REINICIARLO y APAGARLO desde su panel (una extension no puede lanzar procesos por si sola).
 
   pythonw start_bridge_loop.pyw                -> modo normal (bucle + servidor de control)
@@ -19,7 +19,7 @@ Novedades 1.7.0 (bug "se queda vivo el bridge anterior")
 ---------------------------------------------------------
 * El lanzador comprueba DE QUIEN es el puente que responde: si su servers.json no es el de esta carpeta (otra copia
   del proyecto, un auto-inicio viejo...) lo cierra y levanta el suyo. Antes aceptaba cualquier puente "vivo".
-* Si el puerto del lanzador (8098) lo tiene el lanzador de OTRA carpeta, lo reemplaza en lugar de salirse.
+* Si el puerto del lanzador (8108) lo tiene el lanzador de OTRA carpeta, lo reemplaza en lugar de salirse.
 * Apagar / Reiniciar / Iniciar son GLOBALES: cierran los puentes (y lanzadores) de CUALQUIER carpeta.
 * Estando apagado a proposito, si algo vuelve a levantar un puente se vuelve a cerrar.
 """
@@ -47,8 +47,8 @@ ALOG = os.path.join(DIR, "loop.log")
 CONFIG = os.path.join(DIR, "servers.json")
 EXAMPLE = os.path.join(DIR, "servers.example.json")
 PAUSED_FILE = os.path.join(DIR, ".paused")
-DEFAULT_CONTROL_PORT = 8099
-DEFAULT_LAUNCHER_PORT = 8098
+DEFAULT_CONTROL_PORT = 8109
+DEFAULT_LAUNCHER_PORT = 8108
 ALLOWED_ORIGIN_PREFIXES = ("chrome-extension://", "moz-extension://")
 NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 SWEEP_EVERY = 6.0      # segundos minimos entre dos barridos de procesos (listar procesos es lento)

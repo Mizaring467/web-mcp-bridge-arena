@@ -16,7 +16,7 @@ Uso rapido
 
 Novedades 1.3.0 (modo --config)
 -------------------------------
-* Puerto de control http://127.0.0.1:8099 (`/health`, `/servers`, `/reload`, `/shutdown`).
+* Puerto de control http://127.0.0.1:8109 (`/health`, `/servers`, `/reload`, `/shutdown`).
   La extension lo usa para DETECTAR SOLA los servidores de servers.json.
 * Recarga en caliente: al guardar servers.json se arrancan/paran/reinician solo los servidores que cambiaron.
 * Si ya hay un puente corriendo, `--config` lo recarga en vez de fallar con "puerto ocupado".
@@ -62,7 +62,7 @@ except ImportError:  # websockets 12
     from websockets import serve as ws_serve  # type: ignore[assignment]
 
 VERSION = "1.8.2"
-DEFAULT_CONTROL_PORT = 8099
+DEFAULT_CONTROL_PORT = 8109
 log = logging.getLogger("mcp_ws_bridge")
 
 STDIO_LIMIT = 32 * 1024 * 1024  # tamano maximo de un mensaje JSON-RPC

@@ -43,7 +43,7 @@ We will keep you informed, credit you in the release notes if you wish, and coor
 
 In scope (examples):
 
-- A website being able to reach the bridge, the control port (`:8099`) or the launcher port (`:8098`), bypassing `Origin` / `Host` checks.
+- A website being able to reach the bridge, the control port (`:8109`) or the launcher port (`:8108`), bypassing `Origin` / `Host` checks.
 - Bypassing the permission system ("Ask every time", "Allow always", "Don't allow").
 - Execution of tools without user approval.
 - Prompt-injection paths that escape the `MCP_RESULT` data framing.
@@ -120,7 +120,7 @@ Te mantendremos informado, te daremos crédito en las notas de la versión si lo
 
 Dentro del alcance (ejemplos):
 
-- Que una web logre acceder al puente, al puerto de control (`:8099`) o al del lanzador (`:8098`), saltándose las comprobaciones de `Origin` / `Host`.
+- Que una web logre acceder al puente, al puerto de control (`:8109`) o al del lanzador (`:8108`), saltándose las comprobaciones de `Origin` / `Host`.
 - Saltarse el sistema de permisos ("Preguntar siempre", "Permitir siempre", "No permitir").
 - Ejecución de herramientas sin aprobación del usuario.
 - Vías de *prompt injection* que escapen del marco de datos de `MCP_RESULT`.
