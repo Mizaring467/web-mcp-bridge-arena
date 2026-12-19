@@ -14,10 +14,10 @@
  *   · Botón de enviar/detener: `button[data-perf-target="send"]` con `aria-label` traducido
  *     (send / stop) y `aria-disabled`; al generar, el svg interior es un `<rect>` (stop) en vez
  *     de una flecha. Visto en el bundle JS actual de arena.ai; por eso no se depende del texto.
- *   · Lista de mensajes: `main ol` (clases `flex-col-reverse` / `mt-8`); cada mensaje es un `<li>`
- *     con un bloque `.prose`. El mensaje del usuario va alineado a la derecha (`justify-end` /
- *     `self-end`), el del asistente no. (Contrastado con la extensión arena-export, que funciona
- *     sobre el DOM real de arena.ai.)
+ *   · Lista de mensajes: `ol[data-perf-target="transcript"]`, con clases `flex-col-reverse justify-end`
+ *     y filas hijas directas (mensajes, avisos y un espaciador `.h-0`). **Ojo:** ese `justify-end` es de la
+ *     columna, no del mensaje; la fila del usuario en el DOM actual lleva `data-evaluation-user-message="<id>"`
+ *     y la del asistente no. (Contrastado con el bundle JS actual de arena.ai.)
  *   · El orden visual se resuelve con `getBoundingClientRect().top`, así que da igual que la lista
  *     sea `flex-col-reverse` (DOM invertido) o normal.
  *
@@ -44,7 +44,7 @@
 
   const norm = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
   const textOf = (el) => norm(el?.innerText ?? el?.textContent ?? '');
-  const hashOf = (el) => WMB.hash(textOf(el));
+  const hashOf = (el) => WMB.hash(String(el?.innerText ?? el?.textContent ?? '').replace(/[\u200b\u200c\u200d\u2060\ufeff]/g, ''));
 
   /** Posición visual: `top` menor = más arriba = más antiguo. */
   function visualPos(el) {
@@ -122,73 +122,131 @@
 
     /** Lista canónica de mensajes (varias formas según versión de la web). */
     #messageList() {
-      return document.querySelector('main ol.flex-col-reverse')
-        || document.querySelector('main ol')
+      return document.querySelector('ol[data-perf-target="transcript"]')
+        || document.querySelector('main ol.flex-col-reverse')
         || document.querySelector('ol.flex-col-reverse')
+        || document.querySelector('main ol')
         || document.querySelector('ol.mt-8.flex')
         || document.querySelector('ol.mt-8')
         || null;
     }
 
-    /** Clasifica un nodo de mensaje: 'user' | 'assistant' | null (no es un mensaje). */
+    /** Fila de mensaje (hijo directo de la lista) que contiene `el`, o null si no está dentro de la lista. */
+    #rowOf(el) {
+      const list = this.#messageList();
+      if (!list || !el || el === list || !list.contains(el)) return null;
+      let node = el;
+      while (node.parentElement && node.parentElement !== list) node = node.parentElement;
+      return node.parentElement === list ? node : null;
+    }
+
+    /** ¿La fila corresponde a un mensaje real (y no a un aviso/espaciador del transcript)? */
+    #isMessageRow(el) {
+      if (!el) return false;
+      if (el.hasAttribute?.('data-evaluation-user-message')) return true;
+      if (el.matches?.('[data-message-author-role], [data-role], [data-author]')) return true;
+      return Boolean(el.querySelector?.('.prose, pre, code'));
+    }
+
+    /**
+     * Clasifica una fila como usuario o asistente. Importante: NO inspecciona los ancestros por encima de la
+     * lista de mensajes, porque el propio `ol[data-perf-target="transcript"]` de Arena lleva `justify-end`
+     * (alineación de la columna) y eso hacía que TODOS los mensajes se clasificaran como del usuario.
+     * En el DOM actual de Arena las filas del usuario llevan `data-evaluation-user-message="<id>"`.
+     */
     #classify(el) {
       if (!el || !(el instanceof HTMLElement)) return null;
       if (isComposerLike(el)) return null;
-      const explicit = el.getAttribute('data-message-author-role') || el.getAttribute('data-role') || el.getAttribute('data-author');
-      if (explicit) return /user|human/i.test(explicit) ? 'user' : 'assistant';
-      const cls = String(el.className || '');
-      if (USER_CLASS_RE.test(cls) || /\buser\b/i.test(cls)) return 'user';
-      // El contenido del mensaje (o sus primeros ancestros dentro del nodo) alineado al final ⇒ usuario.
-      const payload = el.querySelector('.prose') || el;
-      let node = payload;
-      for (let depth = 0; node && node !== el && depth < 5; depth += 1, node = node.parentElement) {
-        const c = String(node.className || '');
-        if (/\bjustify-end\b/.test(c) || /\bself-end\b/.test(c)) return 'user';
+      const list = this.#messageList();
+      const row = this.#rowOf(el) || (list && list.contains(el) ? null : el);
+      if (!row) return null;
+
+      // 1) Marcadores explícitos de usuario (Arena actual: data-evaluation-user-message).
+      if (row.hasAttribute?.('data-evaluation-user-message')
+        || row.querySelector?.('[data-evaluation-user-message]')) return 'user';
+
+      const boundary = list || document.querySelector('main');
+      for (let node = row; node && node !== boundary; node = node.parentElement) {
+        const explicit = node.getAttribute?.('data-message-author-role')
+          || node.getAttribute?.('data-role')
+          || node.getAttribute?.('data-author');
+        if (explicit) return /user|human/i.test(explicit) ? 'user' : 'assistant';
+        // Solo se mira la clase de la propia fila y de sus envoltorios internos, nunca la de la lista.
+        const cls = String(node.className || '');
+        if (USER_CLASS_RE.test(cls) || /\bself-end\b/.test(cls) || /\buser\b/i.test(cls)) return 'user';
       }
-      try { if (payload !== el && payload.closest('.justify-end, .self-end')) return 'user'; } catch { /* noop */ }
       return 'assistant';
     }
 
-    /** Elementos de mensaje (únicos, sin anidados) en orden cronológico (último = más reciente). */
+    /** Elementos de mensaje únicos en orden cronológico, tolerando cambios de estructura en Arena. */
     getAssistantMessages() {
-      const roots = [];
-      const seen = new Set();
+      const candidates = new Set();
       const add = (el) => {
-        if (!el || !(el instanceof HTMLElement) || seen.has(el) || isComposerLike(el)) return;
-        seen.add(el);
-        roots.push(el);
+        if (!el || !(el instanceof HTMLElement) || isComposerLike(el)) return;
+        candidates.add(el);
+      };
+      const resolve = () => {
+        const roots = Array.from(candidates);
+        // Si hay candidatos anidados, conserva el nodo interior que representa el contenido del mensaje.
+        const leaves = roots.filter((el) => !roots.some((other) => other !== el && el.contains(other)));
+        return leaves
+          .filter((el) => this.getMessageText(el).trim())
+          .filter((el) => this.#classify(el) === 'assistant');
       };
 
+      // 1) Estructura canónica observada en Arena (`ol[data-perf-target="transcript"]`): filas hijas directas.
       const list = this.#messageList();
-      if (list) {
-        for (const child of Array.from(list.children)) add(child);
-      }
-      if (!roots.length) {
-        for (const li of Array.from(document.querySelectorAll('main li'))) add(li);
-      }
-      if (!roots.length) {
-        // Sin lista: cada bloque .prose de main que no sea el cuadro de texto.
-        for (const prose of Array.from(document.querySelectorAll('main .prose'))) {
-          if (isComposerLike(prose)) continue;
-          add(prose.parentElement && !isComposerLike(prose.parentElement) ? prose.parentElement : prose);
-        }
+      if (list) for (const child of Array.from(list.children)) if (this.#isMessageRow(child)) add(child);
+      let messages = resolve();
+
+      // 2) Si la lista existe pero sus hijos no son mensajes, usa roles semánticos.
+      if (!messages.length) {
+        candidates.clear();
+        for (const el of Array.from(document.querySelectorAll(
+          'main [data-message-author-role="assistant"], main [data-role="assistant"], main [data-author="assistant"]',
+        ))) add(el);
+        messages = resolve();
       }
 
-      // Sin contenedores anidados (si un candidato contiene a otro, sobra el interior).
-      const only = roots.filter((el) => !roots.some((other) => other !== el && el.contains(other)));
-      const messages = only
-        .filter((el) => (el.querySelector('.prose') || el.classList.contains('prose') || textOf(el)) && textOf(el))
-        .filter((el) => this.#classify(el) === 'assistant');
+      // 3) Variantes donde Arena deja los mensajes como elementos li sin una lista canónica.
+      if (!messages.length) {
+        candidates.clear();
+        for (const el of Array.from(document.querySelectorAll('main li'))) add(el);
+        messages = resolve();
+      }
 
-      // Orden visual (arriba → abajo). Desempate estable por orden de documento.
+      // 4) Último fallback de contenido: el contenedor .prose dentro de main.
+      if (!messages.length) {
+        candidates.clear();
+        for (const el of Array.from(document.querySelectorAll('main .prose'))) add(el);
+        messages = resolve();
+      }
+
+      // 5) Rescate específico para respuestas que llegan como bloque de código MCP fuera de la lista detectada.
+      // Se filtra el rol en toda la cadena de ancestros para no ejecutar código pegado por el usuario.
+      const codeNodes = Array.from(document.querySelectorAll('main pre code, main code'))
+        .filter((el) => /mcp_call/.test(textOf(el)));
+      for (const code of codeNodes) {
+        const container = code.closest('li, article, [data-message-author-role], [data-role], [data-author]')
+          || code;
+        if (this.#classify(container) !== 'assistant') continue;
+        if (!messages.some((message) => message === container || message.contains(code))) messages.push(container);
+      }
+
+      // Quita duplicados y ordena visualmente (arriba → abajo).
+      messages = Array.from(new Set(messages));
       return messages.sort((a, b) => {
         const pa = visualPos(a);
         const pb = visualPos(b);
         if (Math.abs(pa.top - pb.top) > 4) return pa.top - pb.top;
         if (Math.abs(pa.left - pb.left) > 4) return pa.left - pb.left;
-        // Si no hay layout (rects a 0), manda el orden del documento.
         return (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
       });
+    }
+
+    /** Arena puede renderizar el texto visible de code blocks distinto de textContent; conserva íntegros los argumentos JSON. */
+    getMessageText(element) {
+      return String(element?.innerText ?? element?.textContent ?? '').replace(/[\u200b\u200c\u200d\u2060\ufeff]/g, '');
     }
 
     /**

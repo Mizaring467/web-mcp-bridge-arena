@@ -338,6 +338,77 @@ const picker = new El('button', { attrs: { 'data-perf-target': 'model_picker' },
 rootEl.append(picker);
 assert.equal(adapter.getModelLabel(), 'Modelo de prueba');
 
+// 2b) Fallback de mensajes: una lista presente pero vacía no debe bloquear el escaneo de bloques MCP fuera de ella.
+setPath('/c/fallback');
+rootEl = new El('body');
+const fallbackMain = new El('main');
+const nonMessageList = new El('ol');
+nonMessageList.append(new El('li'));
+const assistantArticle = new El('article', { rect: { top: 120, left: 0, width: 400, height: 60 } });
+const fallbackPre = new El('pre');
+const arenaCallText = '{"mcp_call":{"server":"desktop_commander_remote","name":"list_devices","arguments":{}}}';
+const fallbackCode = new El('code', { text: arenaCallText });
+fallbackPre.append(fallbackCode);
+assistantArticle.append(fallbackPre);
+fallbackMain.append(nonMessageList, assistantArticle);
+rootEl.append(fallbackMain);
+msgs = adapter.getAssistantMessages();
+assert.equal(msgs.length, 1, 'una lista no válida debe activar el fallback al bloque MCP');
+assert.equal(adapter.getMessageText(msgs[0]), arenaCallText, 'el texto visible del bloque MCP debe conservarse');
+const multilineCallText = `{
+  "mcp_call": {
+    "server": "desktop_commander_remote",
+    "name": "list_devices",
+    "arguments": {}
+  }
+}`;
+const multilineCode = new El('code', { text: multilineCallText });
+assert.equal(adapter.getMessageText(multilineCode), multilineCallText, 'el lector del mensaje no debe normalizar saltos de línea JSON');
+
+// El fallback no debe rescatar código MCP que pertenezca a un mensaje del usuario.
+rootEl = new El('body');
+const userMain = new El('main');
+const userArticle = new El('article', { attrs: { 'data-message-author-role': 'user' } });
+const userPre = new El('pre');
+userPre.append(new El('code', { text: arenaCallText }));
+userArticle.append(userPre);
+userMain.append(userArticle);
+rootEl.append(userMain);
+assert.equal(adapter.getAssistantMessages().length, 0, 'un bloque MCP dentro del mensaje del usuario nunca se clasifica como respuesta');
+
+// 2c) DOM actual de Arena: `ol[data-perf-target="transcript"]` con `justify-end` en la COLUMNA.
+// Regresión: antes ese `justify-end` se heredaba a todas las filas y todo se clasificaba como usuario (0 mensajes).
+setPath('/c/01a2908b-a68f-799c-97a0-981890192af1');
+rootEl = new El('body');
+const tMain = new El('main');
+const transcript = new El('ol', {
+  class: 'mt-8 flex w-full max-w-screen-xl grow flex-col-reverse justify-end gap-4 overscroll-none duration-500',
+  attrs: { 'data-perf-target': 'transcript' },
+});
+transcript.append(new El('div', { class: 'h-0' }));
+transcript.append(new El('li', { class: 'w-full max-w-screen-xl', text: 'Comparative feedback banner' }));
+const tUser = new El('div', { class: 'flex justify-end', attrs: { 'data-evaluation-user-message': 'u-1' } });
+tUser.append(new El('div', { class: 'prose', text: 'pregunta del usuario' }));
+const tReply = '{"mcp_call":{"server":"desktop_commander_remote","name":"list_devices","arguments":{}}}';
+const tAssistant = new El('div', { class: 'mx-auto max-w-[800px] w-full' });
+tAssistant.append(new El('div', { class: 'prose', text: tReply }));
+transcript.append(tUser, tAssistant);
+tMain.append(transcript);
+rootEl.append(tMain);
+msgs = adapter.getAssistantMessages();
+assert.equal(msgs.length, 1, 'la columna justify-end no debe convertir en usuario al asistente');
+assert.equal(msgs[0], tAssistant);
+assert.equal(adapter.getMessageText(msgs[0]), tReply);
+const tKey = adapter.getMessageKey(msgs[0], 0);
+build({ messages: [{ role: 'assistant', text: tReply, top: 100 }] });
+assert.equal(adapter.getMessageKey(adapter.getAssistantMessages()[0], 0), `arena:/c/01a2908b-a68f-799c-97a0-981890192af1:${tKey.split(':').pop()}`, 'la clave del mensaje visible no debe depender de la estructura');
+// Sin atributo en la fila del usuario, la clase justify-end de la propia fila sí lo identifica.
+transcript.removeChild?.(tUser);
+tUser._attrs = {};
+tUser.className = 'flex justify-end';
+msgs = adapter.getAssistantMessages();
+assert.equal(msgs.length, 1, 'solo la fila del usuario (no la columna) debe excluirse por justify-end');
+
 // 3) Claves estables por contenido (anti-duplicado y repintados)
 setPath('/c/claves');
 build({ messages: [{ role: 'assistant', text: 'llamada: {"mcp_call":{"server":"s","name":"t"}}', top: 100 }] });

@@ -11,11 +11,18 @@ const { WMB } = context;
 WMB.tools = [
   { server: 'windows_management', serverLabel: 'windows-management', name: 'execute_powershell', inputSchema: { type: 'object', properties: { script: { type: 'string' }, require_admin: { type: 'boolean' } } } },
   { server: 'v380_camara', serverLabel: 'v380-camara', name: 'ptz_move', inputSchema: { type: 'object', properties: { direction: { type: 'string' }, duration: { type: 'number' } } } },
+  { server: 'desktop_commander_remote', serverLabel: 'desktop-commander-remote', name: 'list_devices', inputSchema: { type: 'object', properties: {} } },
 ];
 const one = (text) => { const calls = WMB.extractMcpCalls(text); assert.equal(calls.length, 1, `esperaba 1 llamada en: ${text}`); return calls[0]; };
 
 // 1) JSON valido: la capa estricta sigue funcionando igual
 assert.equal(one('{"mcp_call":{"server":"v380_camara","name":"ptz_move","arguments":{"direction":"LEFT","duration":5.0}}}').arguments.duration, 5);
+
+// 1b) Respuesta real observada en Arena: bloque JSON con slug snake_case y arguments vacío.
+const arena = one('```json\\n{"mcp_call":{"server":"desktop_commander_remote","name":"list_devices","arguments":{}}}\\n```');
+assert.equal(arena.server, 'desktop_commander_remote');
+assert.equal(arena.name, 'list_devices');
+assert.equal(Object.keys(arena.arguments).length, 0);
 
 // 2) Ruta de Windows con barras sueltas (el fallo mas comun)
 let call = one(String.raw`{"mcp_call":{"server":"windows_management","name":"execute_powershell","arguments":{"script":"Get-Content -LiteralPath 'C:\Users\user\_ptz.out' -Raw"}}}`);

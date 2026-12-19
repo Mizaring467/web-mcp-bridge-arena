@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Web MCP Bridge · Arena",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "Fork de Web MCP Bridge con soporte para Arena.ai (Direct, Battle, Side by Side y Agent Mode). Conecta también ChatGPT, Gemini, Claude, DeepSeek, Grok, Z.ai, Qwen y Kimi con servidores MCP locales (p. ej. Desktop Commander).",
   "minimum_chrome_version": "116",
   "icons": {

@@ -72,7 +72,17 @@
       await refresh();
     },
     /** v1.7.0 · Vuelve a analizar el último mensaje de la IA (pestaña lenta que no tomó la respuesta). */
-    onRescan: () => { adapter.forceRescan(); widget.log('ok', WMB.t('cb.rescanning')); },
+    onRescan: () => {
+      const messages = adapter.getAssistantMessages();
+      const last = messages[messages.length - 1] ?? null;
+      const text = last
+        ? (typeof adapter.getMessageText === 'function' ? adapter.getMessageText(last) : String(last.innerText ?? last.textContent ?? ''))
+        : '';
+      const calls = WMB.extractMcpCalls(text);
+      const streaming = adapter.isStreaming();
+      adapter.forceRescan();
+      widget.log('ok', `${WMB.t('cb.rescanning')} · ${messages.length} assistant messages · ${text.length} chars · ${calls.length} MCP calls · streaming=${streaming}`);
+    },
     /** v1.8 · Idioma y tema desde el panel flotante (se guardan en los ajustes y se reflejan también en el popup). */
     onSetLang: async (value) => {
       WMB.i18n.setLang(value);

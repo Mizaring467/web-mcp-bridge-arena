@@ -94,6 +94,6 @@ assert.equal(WMB.dom.hasStale(stale), true);
 assert.equal(WMB.dom.stripStale(stale), 'hola\n\nmi pregunta');
 assert.equal(WMB.dom.hasStale('texto normal sin bloques'), false);
 assert.equal(WMB.dom.stripStale('[MCP_RESULT server="a" tool="b" status="ok"]\nx\n[/MCP_RESULT]'), '');
-assert.equal(WMB.VERSION, '1.8.2');
+assert.equal(WMB.VERSION, '1.8.3');
 
 console.log('✔ test_utils: todo correcto');
